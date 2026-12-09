@@ -1,0 +1,10 @@
+[Unit]
+Description=Try the laptop copy to the tablet every hour (runs about once a day)
+
+[Timer]
+OnStartupSec=15min
+OnActiveSec=15min
+OnUnitInactiveSec=1h
+
+[Install]
+WantedBy=timers.target

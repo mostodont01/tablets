@@ -86,3 +86,12 @@ It runs the 64-bit UEFI path; the tablets' 32-bit UEFI was only tested by hand w
 Write `tablet/roles/<name>.sh` (runs as root on the first boot, network up; exit non-zero to be retried), add the
 name after the tablet's hostname in `hosts.map`, rebuild. On an installed tablet: add it to `/etc/tablet-roles` and
 `sudo systemctl start tablet-firstboot` (after removing `/var/lib/tablet/done/all`).
+
+## Laptop copy on the server tablet
+
+`scripts/laptop-copy` (linked as `~/.local/bin/laptop-copy`, user timer `scripts/laptop-copy.{service,timer}`): a
+second, daily copy of the laptop's irreplaceable work on `server` (`~/laptop-copy`, restic over sftp). The full laptop
+backup (~50 GB) lives on the desktop and the tablet has ~20 GB, so it copies only `include-local` + `include-tablet`
+from `~/.config/laptop-backup` (work that isn't on GitHub), with laptop-backup's excludes and password. Skips metered
+connections and a tablet with less than 5 GB free. `laptop-copy restic snapshots` to look at it.
+

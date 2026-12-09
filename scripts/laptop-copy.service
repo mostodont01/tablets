@@ -1,0 +1,9 @@
+[Unit]
+Description=Copy the laptop's irreplaceable work to the server tablet (restic)
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/laptop-copy auto
+Nice=15
+IOSchedulingClass=idle
+Environment=RESTIC_PROGRESS_FPS=0.01

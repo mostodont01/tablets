@@ -34,8 +34,8 @@ fi
 # tablet-backup settings
 REPO=sftp:desktop:/F:/Backups/$(hostname)
 PATHS=$H
-# space-separated restic excludes (print-jobs is a mirror of the laptop, which has its own backup)
-EXCLUDE=$H/.cache $H/print-jobs $H/**/.venv $H/**/__pycache__
+# space-separated restic excludes (print-jobs, laptop-copy and github-mirror are copies of things backed up elsewhere)
+EXCLUDE=$H/.cache $H/print-jobs $H/laptop-copy $H/github-mirror $H/**/.venv $H/**/__pycache__
 EOF
 
 install -m 755 $F/tablet-backup.py /usr/local/lib/tablet/tablet-backup.py

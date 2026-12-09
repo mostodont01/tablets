@@ -1,0 +1,117 @@
+#!/usr/bin/env python3
+"""laptop-copy: second copy of the laptop's irreplaceable work on the `server` tablet (restic over sftp), daily.
+
+The full laptop backup (laptop-backup, ~50 GB) lives on the desktop; the tablet has ~20 GB, so this copies only what
+exists nowhere else: laptop-backup's `include-local` list + `include-tablet` (same folder; documents, school,
+private notes, projects that aren't on GitHub). Same exclude files and password as laptop-backup.
+
+  laptop-copy              copy now
+  laptop-copy auto         what the timer runs: only if the last copy is older than ~a day
+  laptop-copy restic ...   run restic on the copy (snapshots, ls latest, restore, ...)
+
+Skipped when the tablet isn't reachable, on a metered connection, or when it has less than MIN_FREE_GB free.
+"""
+import os
+import subprocess
+import sys
+import time
+
+HOME = os.path.expanduser("~")
+CFG = HOME + "/.config/laptop-backup"
+STATE = HOME + "/.local/state/laptop-copy"
+HOST = "server"
+REPO = f"sftp:{HOST}:/home/otos/laptop-copy"
+RESTIC = HOME + "/.local/bin/restic"
+SSH = ["-o", "sftp.args=-o BatchMode=yes -o ServerAliveInterval=20 -o ServerAliveCountMax=6"]
+ENV = dict(os.environ, RESTIC_REPOSITORY=REPO, RESTIC_PASSWORD_FILE=CFG + "/password")
+EVERY = 20 * 3600
+MIN_FREE_GB = 5
+KEEP = ["--keep-daily", "7", "--keep-weekly", "4", "--keep-monthly", "6"]
+
+
+def paths(*names, cfg=CFG):
+    """Existing paths from the listed files (missing files are fine), in order, without duplicates."""
+    seen = []
+    for name in names:
+        try:
+            lines = open(os.path.join(cfg, name)).read().splitlines()
+        except FileNotFoundError:
+            continue
+        for p in lines:
+            p = p.strip()
+            if p and not p.startswith("#") and os.path.exists(p) and p not in seen:
+                seen.append(p)
+    return seen
+
+
+def free_gb(df_output):
+    """Free space in GB from `df -Pk <dir>` output, or None."""
+    lines = df_output.strip().splitlines()
+    try:
+        return int(lines[-1].split()[3]) / 1024 / 1024
+    except (IndexError, ValueError):
+        return None
+
+
+def due(now, last):
+    return now - last >= EVERY
+
+
+def out(*cmd, timeout=30):
+    try:
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+        return r.stdout if r.returncode == 0 else ""
+    except (OSError, subprocess.TimeoutExpired):
+        return ""
+
+
+def metered():
+    o = out("busctl", "get-property", "org.freedesktop.NetworkManager", "/org/freedesktop/NetworkManager",
+            "org.freedesktop.NetworkManager", "Metered").split()
+    return bool(o) and o[-1] in ("1", "3")
+
+
+def last():
+    try:
+        return float(open(STATE + "/last").read())
+    except (OSError, ValueError):
+        return 0.0
+
+
+def main(argv):
+    arg = argv[0] if argv else "now"
+    if arg == "restic":
+        os.execve(RESTIC, [RESTIC, *SSH, *argv[1:]], ENV)
+    if arg not in ("now", "auto"):
+        sys.exit(__doc__)
+    now = time.time()
+    if arg == "auto" and not due(now, last()):
+        return 0
+    if arg == "auto" and metered():
+        print("metered connection, skipping")
+        return 0
+    df = out("ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", HOST, "mkdir -p ~/laptop-copy && df -Pk ~/laptop-copy")
+    if not df:
+        print("tablet not reachable")
+        return 0 if arg == "auto" else 1
+    free = free_gb(df)
+    if free is None or free < MIN_FREE_GB:
+        print(f"tablet has only {free} GB free, skipping")
+        return 0 if arg == "auto" else 1
+    if subprocess.run([RESTIC, *SSH, "cat", "config"], env=ENV, capture_output=True).returncode != 0:
+        print(f"creating the repository {REPO}")
+        subprocess.run([RESTIC, *SSH, "init"], env=ENV, check=True)
+    todo = paths("include-local", "include-tablet")
+    code = subprocess.run([RESTIC, "backup", *SSH, "--tag", "copy", "--exclude-file", CFG + "/exclude",
+                           "--exclude-file", CFG + "/exclude-light", *todo], env=ENV).returncode
+    if code not in (0, 3):
+        return code
+    subprocess.run([RESTIC, "forget", *SSH, "--tag", "copy", "--group-by", "host,tags", *KEEP, "--prune"], env=ENV)
+    os.makedirs(STATE, exist_ok=True)
+    with open(STATE + "/last", "w") as f:
+        f.write(str(now))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
