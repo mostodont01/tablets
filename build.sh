@@ -35,6 +35,10 @@ python3 tools/site_cfg.py "$WIFI_SSID" "${WIFI_PSK:-}" > "$STAGE/tablet/site.cfg
 if [ -n "${TS_AUTHKEY:-}" ]; then
     (umask 077; printf '%s' "$TS_AUTHKEY" > "$STAGE/tablet/files/ts-authkey")
 fi
+# optional: user@host of the desktop the backup role backs up to
+if [ -n "${BACKUP_DESKTOP:-}" ]; then
+    printf '%s\n' "$BACKUP_DESKTOP" > "$STAGE/tablet/files/backup-desktop"
+fi
 
 # Boot menu: auto entry first, 5 s timeout; the stock entries stay below it.
 ARGS="auto=true priority=critical file=/cdrom/tablet/preseed.cfg locale=en_US.UTF-8 keymap=cz"

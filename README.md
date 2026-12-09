@@ -32,6 +32,14 @@ tablet's roles (e.g. the HexCAD build store).
     - screen off (`tablet-screen`): type **123** on the keyboard to turn it on; it goes off again after 5 minutes
       without a key press. While it's off the keyboard is grabbed, so the PIN never reaches the console. PIN and
       timeout in `/etc/tablet-screen.conf`. Over SSH: `tabscreen on | off | status`
+    - automatic updates (`unattended-upgrades`): Debian security updates + Tailscale, no automatic reboots
+      (a new kernel loads at the next reboot)
+  - `backup`: encrypted restic backup of `/home/otos` straight to the desktop (`sftp:desktop:/F:/Backups/<hostname>`),
+    about once a day (timer tries hourly; keeps 7 daily, 8 weekly, 12 monthly). Needs `BACKUP_DESKTOP="user@host"` in
+    `site.conf`. The tablet makes its own key and password (`~/.config/tablet-backup/password`: keep a copy off the
+    tablet). Allow the key on the desktop once, from the laptop: `scripts/authorize-desktop.sh [--wait] <tablet>`
+    (sftp only, no shell; `--wait` retries until the desktop is on). Settings in `/etc/tablet-backup.conf`; by hand:
+    `tablet-backup now`, `tablet-backup restic snapshots`, `journalctl -u tablet-backup`
 
 ## Safety
 

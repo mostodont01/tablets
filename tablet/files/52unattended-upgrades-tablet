@@ -1,0 +1,4 @@
+// Tablets: also update Tailscale by itself (it is how the tablets are reached); Debian security updates are the default.
+Unattended-Upgrade::Origins-Pattern {
+        "origin=Tailscale";
+};

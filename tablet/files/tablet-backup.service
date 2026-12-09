@@ -1,0 +1,11 @@
+[Unit]
+Description=Back up the tablet to the desktop (restic over sftp)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=otos
+ExecStart=/usr/bin/python3 /usr/local/lib/tablet/tablet-backup.py
+Nice=15
+IOSchedulingClass=idle

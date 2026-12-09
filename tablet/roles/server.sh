@@ -2,6 +2,7 @@
 # Role: always-on server tablet.
 #  - never sleeps or powers off by itself (lid, buttons, idle)
 #  - Wi-Fi watchdog (wifi-watchdog): rejoins / reloads the driver / reboots when the Wi-Fi drops; power saving off
+#  - automatic security updates (unattended-upgrades; no automatic reboots)
 #  - screen off (tablet-screen): type the PIN (default 123) to turn it on, off again after 5 min without keys
 set -e
 F=/usr/local/lib/tablet/files
@@ -19,7 +20,13 @@ fi
 install -m 755 $F/wifi-watchdog.py /usr/local/lib/tablet/wifi-watchdog.py
 install -m 644 $F/wifi-watchdog.service /etc/systemd/system/
 
-# 3. Screen off + PIN
+# 3. Automatic security updates (Debian's default: security only); a new kernel waits for the next reboot
+DEBIAN_FRONTEND=noninteractive apt-get install -y unattended-upgrades
+echo unattended-upgrades unattended-upgrades/enable_auto_updates boolean true | debconf-set-selections
+dpkg-reconfigure -f noninteractive unattended-upgrades
+install -m 644 $F/52unattended-upgrades-tablet /etc/apt/apt.conf.d/   # + Tailscale
+
+# 4. Screen off + PIN
 install -m 755 $F/tablet-screen.py /usr/local/lib/tablet/tablet-screen.py
 install -m 755 $F/tabscreen /usr/local/bin/tabscreen
 [ -e /etc/tablet-screen.conf ] || install -m 644 $F/tablet-screen.conf /etc/tablet-screen.conf

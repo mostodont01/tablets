@@ -1,0 +1,10 @@
+[Unit]
+Description=Try a tablet backup every hour (runs about once a day)
+
+[Timer]
+OnBootSec=10min
+OnActiveSec=10min
+OnUnitInactiveSec=1h
+
+[Install]
+WantedBy=timers.target
