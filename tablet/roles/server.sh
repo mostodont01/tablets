@@ -3,6 +3,7 @@
 #  - never sleeps or powers off by itself (lid, buttons, idle)
 #  - Wi-Fi watchdog (wifi-watchdog): rejoins / reloads the driver / reboots when the Wi-Fi drops; power saving off
 #  - automatic security updates (unattended-upgrades; no automatic reboots)
+#  - battery-care: battery kept between 70 and 80 % (charge voltage 4.10 V + input limit), hourly health log
 #  - screen off (tablet-screen): type the PIN (default 123) to turn it on, off again after 5 min without keys
 set -e
 F=/usr/local/lib/tablet/files
@@ -26,7 +27,17 @@ echo unattended-upgrades unattended-upgrades/enable_auto_updates boolean true | 
 dpkg-reconfigure -f noninteractive unattended-upgrades
 install -m 644 $F/52unattended-upgrades-tablet /etc/apt/apt.conf.d/   # + Tailscale
 
-# 4. Screen off + PIN
+# 4. Battery care (AXP288 only: skipped where the charger isn't there)
+if [ -e /sys/class/power_supply/axp288_charger ]; then
+    install -m 755 $F/battery-care.py /usr/local/lib/tablet/battery-care.py
+    [ -e /etc/battery-care.conf ] || install -m 644 $F/battery-care.conf /etc/battery-care.conf
+    install -m 644 $F/battery-care.service /etc/systemd/system/
+    systemctl daemon-reload
+    systemctl enable battery-care.service
+    systemctl restart battery-care.service
+fi
+
+# 5. Screen off + PIN
 install -m 755 $F/tablet-screen.py /usr/local/lib/tablet/tablet-screen.py
 install -m 755 $F/tabscreen /usr/local/bin/tabscreen
 [ -e /etc/tablet-screen.conf ] || install -m 644 $F/tablet-screen.conf /etc/tablet-screen.conf

@@ -1,0 +1,12 @@
+[Unit]
+Description=Keep the tablet's battery between 70 and 80 % (battery-care)
+
+[Service]
+ExecStart=/usr/bin/python3 /usr/local/lib/tablet/battery-care.py
+# whatever happens, leave the charger at its normal input limit
+ExecStopPost=/bin/sh -c 'echo 2000000 > /sys/class/power_supply/axp288_charger/input_current_limit'
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

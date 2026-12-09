@@ -32,6 +32,10 @@ tablet's roles (e.g. the HexCAD build store).
     - screen off (`tablet-screen`): type **123** on the keyboard to turn it on; it goes off again after 5 minutes
       without a key press. While it's off the keyboard is grabbed, so the PIN never reaches the console. PIN and
       timeout in `/etc/tablet-screen.conf`. Over SSH: `tabscreen on | off | status`
+    - battery care (`battery-care`, AXP288 tablets): an old Li-ion kept full all day ages and can swell, so the battery
+      is held between 70 and 80 %: charge voltage 4.10 V (a ~85-90 % ceiling on its own), and at 80 % the charger's
+      input limit drops to 100 mA, less than the tablet uses (it then drains ~96 mA, ~5 h from 80 to 70 %); below
+      30 % or on stop it always charges normally. Hourly health log `/var/log/battery-care.csv`; `/etc/battery-care.conf`
     - automatic updates (`unattended-upgrades`): Debian security updates + Tailscale, no automatic reboots
       (a new kernel loads at the next reboot)
   - `backup`: encrypted restic backup of `/home/otos` straight to the desktop (`sftp:desktop:/F:/Backups/<hostname>`),
