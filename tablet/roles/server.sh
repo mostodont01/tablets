@@ -1,7 +1,7 @@
 #!/bin/sh
 # Role: always-on server tablet.
 #  - never sleeps or powers off by itself (lid, buttons, idle)
-#  - Wi-Fi power saving off
+#  - Wi-Fi watchdog (wifi-watchdog): rejoins / reloads the driver / reboots when the Wi-Fi drops; power saving off
 #  - screen off (tablet-screen): type the PIN (default 123) to turn it on, off again after 5 min without keys
 set -e
 F=/usr/local/lib/tablet/files
@@ -11,8 +11,13 @@ install -D -m 644 $F/logind-server.conf /etc/systemd/logind.conf.d/50-server.con
 systemctl mask sleep.target suspend.target hibernate.target hybrid-sleep.target suspend-then-hibernate.target
 systemctl kill -s HUP systemd-logind          # reload logind's settings
 
-# 2. Wi-Fi power saving off
-install -m 644 $F/wifi-powersave-off.service /etc/systemd/system/
+# 2. Wi-Fi watchdog (also keeps power saving off; replaces wifi-powersave-off.service, which ran before wlan0 existed)
+if [ -e /etc/systemd/system/wifi-powersave-off.service ]; then
+    systemctl disable wifi-powersave-off.service || true
+    rm -f /etc/systemd/system/wifi-powersave-off.service
+fi
+install -m 755 $F/wifi-watchdog.py /usr/local/lib/tablet/wifi-watchdog.py
+install -m 644 $F/wifi-watchdog.service /etc/systemd/system/
 
 # 3. Screen off + PIN
 install -m 755 $F/tablet-screen.py /usr/local/lib/tablet/tablet-screen.py
@@ -21,4 +26,5 @@ install -m 755 $F/tabscreen /usr/local/bin/tabscreen
 install -m 644 $F/tablet-screen.service /etc/systemd/system/
 
 systemctl daemon-reload
-systemctl enable --now wifi-powersave-off.service tablet-screen.service
+systemctl enable --now wifi-watchdog.service tablet-screen.service
+systemctl restart wifi-watchdog.service    # picks up a new version when the role runs again

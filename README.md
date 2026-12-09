@@ -25,7 +25,10 @@ tablet's roles (e.g. the HexCAD build store).
   - `server`: always on, for a tablet that lives closed in a corner:
     - never sleeps or powers off by itself: lid, power/sleep buttons and idle are ignored, sleep targets masked
       (`sudo poweroff` still works; holding the power button ~10 s still cuts power in hardware)
-    - Wi-Fi power saving off, so it stays reachable
+    - Wi-Fi watchdog (`wifi-watchdog`), so it stays reachable: ifupdown joins the Wi-Fi only once at boot, so after a
+      router restart the tablet used to stay offline until rebooted. Every 30 s it checks for an address + a gateway
+      ping; while down it rejoins (after 1.5 min, every 3 min), reloads the driver (after 6 min, every 10 min) and
+      reboots (after 30 min, at most once an hour). Also keeps Wi-Fi power saving off. Log: `journalctl -u wifi-watchdog`
     - screen off (`tablet-screen`): type **123** on the keyboard to turn it on; it goes off again after 5 minutes
       without a key press. While it's off the keyboard is grabbed, so the PIN never reaches the console. PIN and
       timeout in `/etc/tablet-screen.conf`. Over SSH: `tabscreen on | off | status`

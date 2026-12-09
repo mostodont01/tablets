@@ -1,0 +1,11 @@
+[Unit]
+Description=Wi-Fi watchdog: rejoin the network / reload the driver / reboot when the Wi-Fi drops
+After=network.target
+
+[Service]
+ExecStart=/usr/bin/python3 /usr/local/lib/tablet/wifi-watchdog.py
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
