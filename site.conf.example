@@ -5,3 +5,4 @@ SSH_KEY="~/.ssh/id_ed25519.pub"  # becomes ~otos/.ssh/authorized_keys on every t
 HOSTS_MAP="hosts.map"            # MAC -> hostname + roles (see hosts.map.example)
 TS_AUTHKEY=""                    # optional Tailscale auth key (tailscale role joins by itself); keep it one-use / short-lived
 BACKUP_DESKTOP=""                # optional user@host (e.g. Tailscale IP) the backup role backs up to over sftp
+GITHUB_USER=""                   # optional GitHub user whose repositories the github-mirror role mirrors nightly

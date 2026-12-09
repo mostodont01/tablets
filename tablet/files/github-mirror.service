@@ -1,0 +1,11 @@
+[Unit]
+Description=Mirror the GitHub repositories (github-mirror)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=otos
+ExecStart=/usr/bin/python3 /usr/local/lib/tablet/github-mirror.py
+Nice=15
+IOSchedulingClass=idle

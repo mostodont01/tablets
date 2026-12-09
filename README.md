@@ -44,6 +44,10 @@ tablet's roles (e.g. the HexCAD build store).
     tablet). Allow the key on the desktop once, from the laptop: `scripts/authorize-desktop.sh [--wait] <tablet>`
     (sftp only, no shell; `--wait` retries until the desktop is on). Settings in `/etc/tablet-backup.conf`; by hand:
     `tablet-backup now`, `tablet-backup restic snapshots`, `journalctl -u tablet-backup`
+  - `github-mirror`: nightly `git clone --mirror` of every repository of `GITHUB_USER` (site.conf) into
+    `~/github-mirror/<name>.git`, so the code survives without GitHub; repositories deleted on GitHub are kept. Public
+    ones need nothing; for private ones put a read-only fine-grained token (Contents: read) in
+    `~/.config/github-mirror/token`. Log: `journalctl -u github-mirror`
 
 ## Safety
 

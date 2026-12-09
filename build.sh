@@ -39,6 +39,10 @@ fi
 if [ -n "${BACKUP_DESKTOP:-}" ]; then
     printf '%s\n' "$BACKUP_DESKTOP" > "$STAGE/tablet/files/backup-desktop"
 fi
+# optional: GitHub user the github-mirror role mirrors
+if [ -n "${GITHUB_USER:-}" ]; then
+    printf '%s\n' "$GITHUB_USER" > "$STAGE/tablet/files/github-user"
+fi
 
 # Boot menu: auto entry first, 5 s timeout; the stock entries stay below it.
 ARGS="auto=true priority=critical file=/cdrom/tablet/preseed.cfg locale=en_US.UTF-8 keymap=cz"
