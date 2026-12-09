@@ -49,9 +49,9 @@ def run_for(dog, clock, seconds, step=30):
     return out
 
 
-def make(up=7200.0):
+def make(up=7200.0, state="/nonexistent/state"):
     s, c = FakeSystem(up), Clock()
-    return wd.Watchdog(s, clock=c), s, c
+    return wd.Watchdog(s, clock=c, wall=lambda: 1000 + c.t, state=state), s, c
 
 
 def test_online_does_nothing():
@@ -99,3 +99,16 @@ def test_gateway_parse():
     assert wd.gateway("default via 192.168.1.1 dev wlan0 proto dhcp src 192.168.1.143 metric 3003\n") == "192.168.1.1"
     assert wd.gateway("") is None
     assert wd.gateway("192.168.1.0/24 dev wlan0 scope link\n") is None
+
+
+def test_state_file(tmp_path):
+    st = tmp_path / "state"
+    dog, s, c = make(state=str(st))
+    dog.check()
+    assert st.read_text() == "up 1000.0\n"
+    c.t = 50.0
+    s.is_online = False
+    dog.check()
+    c.t = 80.0
+    dog.check()
+    assert st.read_text() == "down 1050.0\n"           # since when, not rewritten every check

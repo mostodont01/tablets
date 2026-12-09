@@ -27,6 +27,7 @@ STEPS = (  # (action, first after seconds down, repeat every seconds)
     ("reboot", 1800, 600),
 )
 MIN_UPTIME_FOR_REBOOT = 3600
+STATE = "/run/wifi-watchdog.state"     # "up <since>" / "down <since>" (wall-clock seconds), for tablet-status
 
 
 def log(msg):
@@ -87,10 +88,20 @@ class System:
 
 
 class Watchdog:
-    def __init__(self, system, clock=time.monotonic):
-        self.sys, self.clock = system, clock
+    def __init__(self, system, clock=time.monotonic, wall=time.time, state=STATE):
+        self.sys, self.clock, self.wall, self.state = system, clock, wall, state
         self.down_since = None
         self.last = {}               # action -> time it last ran
+        self.shown = None            # what the state file says: "up" / "down"
+
+    def show(self, what):
+        if what != self.shown:
+            self.shown = what
+            try:
+                with open(self.state, "w") as f:
+                    f.write(f"{what} {self.wall()}\n")
+            except OSError:
+                pass
 
     def check(self):
         """One check; returns the action taken (or None)."""
@@ -100,10 +111,12 @@ class Watchdog:
                 log(f"Wi-Fi back after {now - self.down_since:.0f} s")
                 self.sys.powersave_off()
             self.down_since, self.last = None, {}
+            self.show("up")
             return None
         if self.down_since is None:
             log("Wi-Fi down (no address or the gateway doesn't answer)")
             self.down_since = now
+        self.show("down")
         down = now - self.down_since
         for action, first, every in reversed(STEPS):        # the strongest action that is due
             if down < first:

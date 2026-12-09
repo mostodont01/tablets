@@ -1,0 +1,18 @@
+[Unit]
+Description=Status page on the tablet's screen (tty2)
+After=systemd-user-sessions.service getty@tty1.service
+Conflicts=getty@tty2.service autovt@tty2.service
+
+[Service]
+ExecStart=/usr/bin/python3 /usr/local/lib/tablet/tablet-status.py
+StandardInput=tty
+StandardOutput=tty
+TTYPath=/dev/tty2
+TTYReset=yes
+TTYVHangup=yes
+Environment=TERM=linux
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

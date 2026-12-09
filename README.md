@@ -36,6 +36,10 @@ tablet's roles (e.g. the HexCAD build store).
       is held between 70 and 80 %: charge voltage 4.10 V (a ~85-90 % ceiling on its own), and at 80 % the charger's
       input limit drops to 100 mA, less than the tablet uses (it then drains ~96 mA, ~5 h from 80 to 70 %); below
       30 % or on stop it always charges normally. Hourly health log `/var/log/battery-care.csv`; `/etc/battery-care.conf`
+    - status page on the screen (`tablet-status`, a curses page on tty2): what you see after typing the PIN:
+      internet (from the watchdog), Wi-Fi, Tailscale, battery, services, backups, GitHub mirror, load / disk /
+      temperature, pending reboot; green / orange / red. Enter switches to the shell on tty1, Alt+F2 comes back.
+      Over SSH: `tablet-status --once`
     - automatic updates (`unattended-upgrades`): Debian security updates + Tailscale, no automatic reboots
       (a new kernel loads at the next reboot)
   - `backup`: encrypted restic backup of `/home/otos` straight to the desktop (`sftp:desktop:/F:/Backups/<hostname>`),

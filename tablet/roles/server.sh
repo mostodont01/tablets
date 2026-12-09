@@ -5,6 +5,7 @@
 #  - automatic security updates (unattended-upgrades; no automatic reboots)
 #  - battery-care: battery kept between 70 and 80 % (charge voltage 4.10 V + input limit), hourly health log
 #  - screen off (tablet-screen): type the PIN (default 123) to turn it on, off again after 5 min without keys
+#  - status page on the screen (tablet-status, tty2): network, battery, services, backups; Enter = shell on tty1
 set -e
 F=/usr/local/lib/tablet/files
 
@@ -43,6 +44,11 @@ install -m 755 $F/tabscreen /usr/local/bin/tabscreen
 [ -e /etc/tablet-screen.conf ] || install -m 644 $F/tablet-screen.conf /etc/tablet-screen.conf
 install -m 644 $F/tablet-screen.service /etc/systemd/system/
 
+# 6. Status page on tty2 (what the screen shows when it is on)
+install -m 755 $F/tablet-status.py /usr/local/lib/tablet/tablet-status.py
+ln -sf /usr/local/lib/tablet/tablet-status.py /usr/local/bin/tablet-status
+install -m 644 $F/tablet-status.service /etc/systemd/system/
+
 systemctl daemon-reload
-systemctl enable --now wifi-watchdog.service tablet-screen.service
-systemctl restart wifi-watchdog.service    # picks up a new version when the role runs again
+systemctl enable --now wifi-watchdog.service tablet-screen.service tablet-status.service
+systemctl restart wifi-watchdog.service tablet-status.service    # pick up new versions when the role runs again
