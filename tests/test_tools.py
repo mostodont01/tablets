@@ -44,6 +44,8 @@ def test_ventoy_default_keeps_other_settings():
     assert {"VTOY_X": "1"} in out["control"]
     assert {"VTOY_DEFAULT_IMAGE": "/tablet-installer.iso"} in out["control"]
     assert [c for c in out["control"] if "VTOY_MENU_TIMEOUT" in c] == [{"VTOY_MENU_TIMEOUT": "5"}]
+    # without this Ventoy's second menu ("Boot in normal mode") waits for Enter
+    assert [c for c in set_default(out, "/x.iso")["control"] if "VTOY_SECONDARY_TIMEOUT" in c] == [{"VTOY_SECONDARY_TIMEOUT": "3"}]
 
 
 def test_preseed_references_existing_files():

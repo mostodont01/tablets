@@ -5,9 +5,13 @@ import os
 import sys
 
 
+OURS = {"VTOY_DEFAULT_IMAGE", "VTOY_MENU_TIMEOUT", "VTOY_SECONDARY_TIMEOUT"}
+
+
 def set_default(cfg, image, timeout=5):
-    control = [c for c in cfg.get("control", []) if not ({"VTOY_DEFAULT_IMAGE", "VTOY_MENU_TIMEOUT"} & c.keys())]
-    control += [{"VTOY_DEFAULT_IMAGE": image}, {"VTOY_MENU_TIMEOUT": str(timeout)}]
+    control = [c for c in cfg.get("control", []) if not (OURS & c.keys())]
+    # Without the secondary timeout Ventoy waits for Enter on "Boot in normal mode" after the default image is chosen
+    control += [{"VTOY_DEFAULT_IMAGE": image}, {"VTOY_MENU_TIMEOUT": str(timeout)}, {"VTOY_SECONDARY_TIMEOUT": "3"}]
     cfg["control"] = control
     alias = "Tablet auto-installer (ERASES a VisionBook's eMMC)"
     cfg["menu_alias"] = [a for a in cfg.get("menu_alias", []) if a.get("image") != image] + [{"image": image, "alias": alias}]

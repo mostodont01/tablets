@@ -23,7 +23,7 @@ pick_disk() {
     done
     if tablet_forced; then
         for d in "$@"; do
-            case $d in /dev/sr*|/dev/loop*) continue ;; esac
+            case $d in /dev/sr*|/dev/loop*|/dev/sd*) continue ;; esac      # sd = the (virtual) USB stick
             echo "$d"; return 0
         done
     fi
