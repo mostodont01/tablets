@@ -29,6 +29,7 @@ tablet's roles (e.g. the HexCAD build store).
     - app (`drums-app.timer`, every 5 min): fetches `main` and runs its `tablet/install.sh` as root when there is a new
       commit, never while a song plays. The tablet can be installed before the app exists: it waits for it
     - sound: headphone jack through Intel's SST firmware, UCM and PipeWire; first-use volume 60 %; HDMI audio off
+    - restarts once by itself when the role is done, then installs and starts the app
     - screen off after 15 min without touch, keys or sound (`drums-screen`); the waking touch isn't passed to the app
     - songs in `/home/otos/drum-library` (rsync), found as `drums.local`; Wi-Fi watchdog without the reboot step; the
       cover doesn't suspend it, the power button shuts it down
@@ -97,6 +98,9 @@ tests/qemu-install.sh ~/.cache/tablets-qemu   # end to end: unattended install i
                                               # then boots it and checks SSH, sudo, hostname and the hexcad role
 tests/qemu-drums.sh ~/.cache/tablets-qemu-drums   # an unlisted tablet with the drums role: the real app from
                                               # GitHub, then a stand-in: rotation, touch, sound path, crash, reboot
+# the same over the tablets' real path, a (virtual) Ventoy stick on 32-bit UEFI; needs mtools, a Ventoy release folder
+# and OVMF32_CODE_4M.fd + OVMF32_VARS_4M.fd (Debian's ovmf-ia32 package):
+VENTOY=~/Downloads/tablet-boot/ventoy-1.1.18 OVMF32=<folder> tests/qemu-drums.sh ~/.cache/tablets-qemu-v32
 ```
 
 The QEMU tests need KVM; `qemu-install.sh` needs `52:54:00:12:34:56 tabtest hexcad` in `hosts.map`, and takes ~15-25 min (downloads packages). Last run: PASS, 2026-11-26.

@@ -2,21 +2,29 @@
 # End-to-end test of the default tablet (drums role): unattended install in QEMU with a MAC that is NOT in hosts.map,
 # then: the real app from GitHub starts, a local stand-in (tests/standin) replaces it as an update: kiosk, rotation, touch, sound
 # path, crash restart, reboot. The test ISO's hosts.map needs a "*  drums  drums" line.
+# VENTOY=<release folder> OVMF32=<folder with the 32-bit firmware>: install from a virtual Ventoy stick on 32-bit UEFI,
+# like the real tablets. PORT: SSH port (2223).
 #   tests/qemu-drums.sh [workdir]        (~15 min; SKIP_INSTALL=1 reuses the installed disk in workdir)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 W=${1:-$(mktemp -d)}; mkdir -p "$W"
 ISO=out/tablet-installer-test.iso
 [ -f "$ISO" ] || ./build.sh --test
-[ -n "${SKIP_INSTALL:-}" ] || { cp /usr/share/OVMF/OVMF_VARS_4M.fd "$W/vars.fd"; rm -f "$W/disk.img"; truncate -s 29G "$W/disk.img"; }
+CODE=/usr/share/OVMF/OVMF_CODE_4M.fd VARS=/usr/share/OVMF/OVMF_VARS_4M.fd MEDIA=(-cdrom "$ISO") PORT=${PORT:-2223}
+if [ -n "${OVMF32:-}" ]; then CODE=$OVMF32/OVMF32_CODE_4M.fd VARS=$OVMF32/OVMF32_VARS_4M.fd; fi
+if [ -n "${VENTOY:-}" ] && [ -z "${SKIP_INSTALL:-}" ]; then
+    tests/ventoy-stick.sh "$VENTOY" "$ISO" "$W/stick.img"
+    MEDIA=(-device qemu-xhci -drive if=none,id=st,format=raw,snapshot=on,file="$W/stick.img" -device usb-storage,drive=st,bootindex=1)
+fi
+[ -n "${SKIP_INSTALL:-}" ] || { cp "$VARS" "$W/vars.fd"; rm -f "$W/disk.img"; truncate -s 29G "$W/disk.img"; }
 Q=(qemu-system-x86_64 -enable-kvm -cpu host -m 2048 -smp 4 -machine q35
-   -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd
+   -drive if=pflash,format=raw,readonly=on,file="$CODE"
    -drive if=pflash,format=raw,file="$W/vars.fd"
    -drive if=virtio,format=raw,cache=unsafe,file="$W/disk.img"
-   -netdev user,id=n0,hostfwd=tcp:127.0.0.1:2223-:22 -device virtio-net-pci,netdev=n0,mac=52:54:00:ab:cd:ef,addr="${NIC_SLOT:-0x10}")   # fixed slot: same interface name with more devices
+   -netdev user,id=n0,hostfwd=tcp:127.0.0.1:"$PORT"-:22 -device virtio-net-pci,netdev=n0,mac=52:54:00:ab:cd:ef,addr="${NIC_SLOT:-0x10}")   # fixed slot: same interface name with more devices
 if [ -z "${SKIP_INSTALL:-}" ]; then
     echo "== install (unattended; QEMU exits when the installer reboots)"
-    timeout 3600 "${Q[@]}" -display none -monitor none -qmp unix:"$W/qmp",server,nowait -cdrom "$ISO" -no-reboot
+    timeout 3600 "${Q[@]}" -display none -monitor none -qmp unix:"$W/qmp",server,nowait "${MEDIA[@]}" -no-reboot
 fi
 echo "== first boot (portrait 800x1280 panel, touchscreen, sound card)"
 "${Q[@]}" -vga none -device virtio-gpu-pci,xres=800,yres=1280 -device virtio-multitouch-pci -display none -monitor none \
@@ -24,16 +32,18 @@ echo "== first boot (portrait 800x1280 panel, touchscreen, sound card)"
 QPID=$!
 trap 'kill $QPID 2>/dev/null || true' EXIT
 O=(-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=5 -o LogLevel=ERROR)
-t() { ssh -p 2223 "${O[@]}" otos@127.0.0.1 "$@"; }
+t() { ssh -p "$PORT" "${O[@]}" otos@127.0.0.1 "$@"; }
 up() { for _ in $(seq 60); do t true 2>/dev/null && return; sleep 3; done; echo "no SSH" >&2; return 1; }
 try() { local n=$1; shift; for _ in $(seq "$n"); do t "$@" >/dev/null 2>&1 && return; sleep 2; done; echo "FAILED: $*" >&2; return 1; }
 up
 t 'set -e
   test "$(hostname)" = drums && echo "hostname: drums (default line)"
   test "$(cat /etc/tablet-roles)" = drums && echo "roles: drums"
-  echo "waiting for the role ..."
-  for i in $(seq 180); do test -e /var/lib/tablet/done/all && break; sleep 5; done
-  test -e /var/lib/tablet/done/all && echo "role finished"
+'
+echo "waiting for the role and its restart ..."
+try 300 'test -e /var/lib/tablet/done/all && systemctl is-active drums-screen drums-app.timer'
+t 'set -e
+  echo "role finished, restarted; UEFI: $(cat /sys/firmware/efi/fw_platform_size)-bit"
   systemctl is-active --quiet avahi-daemon drums-screen drums-app.timer && echo "services: ok"
   dpkg -s firmware-intel-sound >/dev/null && echo "sound firmware: installed"'
 [ -z "${SKIP_INSTALL:-}" ] || { t 'sudo tee /etc/systemd/system/drums-kiosk.service >/dev/null; sudo systemctl daemon-reload' < tablet/files/drums-kiosk.service; }   # newest unit on a reused disk

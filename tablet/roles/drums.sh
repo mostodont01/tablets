@@ -45,7 +45,6 @@ install -m 755 $F/drums-kiosk.sh $F/drums-app.sh $F/drums-screen.py /usr/local/l
 install -m 644 $F/drums-kiosk.service $F/drums-screen.service $F/drums-app.service $F/drums-app.timer /etc/systemd/system/
 systemctl daemon-reload
 systemctl enable drums-kiosk.service drums-app.timer drums-screen.service wifi-watchdog.service
-# The Wi-Fi watchdog needs the tablets' wlan0
-[ ! -e /sys/class/net/wlan0 ] || systemctl restart wifi-watchdog.service
-systemctl restart drums-screen.service drums-app.timer
-say "ready. The drum app installs itself from GitHub and starts here by itself; nothing to press."
+# otos logged in before PipeWire was installed, and the HDMI sound driver is already loaded: start clean once
+touch /run/tablet-reboot
+say "ready, restarting. Then the drum app installs itself and starts here; nothing to press."

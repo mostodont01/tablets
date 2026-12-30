@@ -13,3 +13,5 @@ for role in $(cat /etc/tablet-roles 2>/dev/null); do
     touch "$DONE/$role"
 done
 touch $DONE/all
+# a role can ask for one restart when everything is done
+if [ -e /run/tablet-reboot ]; then sleep 3; systemctl reboot; fi
