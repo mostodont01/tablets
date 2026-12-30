@@ -7,7 +7,7 @@ tablet's roles (e.g. the HexCAD build store).
 
 ## What a tablet gets
 
-- Debian 13 (console only), `en_US.UTF-8`, Czech keyboard, `Europe/Prague`, NTP
+- Debian 13 (console only), `en_US.UTF-8`, US (QWERTY) keyboard, `Europe/Prague`, NTP
 - Partitions like the first tablet (own recipe): 1 GB EFI system partition, ext4 root, 1.5 GB swap; GRUB for 32-bit UEFI, also installed
   as `EFI/BOOT/BOOTIA32.EFI`
 - Console turned for the portrait panel (`fbcon=rotate:1`), auto-login of `otos` on tty1
@@ -63,6 +63,18 @@ tablet's roles (e.g. the HexCAD build store).
     `~/github-mirror/<name>.git`, so the code survives without GitHub; repositories deleted on GitHub are kept. Public
     ones need nothing; for private ones put a read-only fine-grained token (Contents: read) in
     `~/.config/github-mirror/token`. Log: `journalctl -u github-mirror`
+
+## When an install gets stuck
+
+- **SSH into the installer:** it starts an SSH server right before partitioning, for the key from `site.conf` only:
+  `ssh root@<address>` (the address is in the router's list). The new system is under `/target`, the log is
+  `/var/log/syslog`. Before that point, on the tablet: Alt+F2, then `sh /cdrom/tablet/rescue-ssh.sh`.
+- **No internet:** the installer stops before it erases anything ("Failed to run preseeded command"). Fix the Wi-Fi
+  with "Configure the network" in the installer's main menu, then choose "Partition disks" to go on.
+- **Clock:** set from the Debian mirror before partitioning. A clock that is hours behind makes apt refuse the package
+  lists ("Not live until ...").
+- **Wi-Fi name:** `netcfg/wireless_show_essids select manual` in the generated `site.cfg` is what makes the installer
+  use the name from `site.conf`; without it, it joins the first network in its list.
 
 ## Safety
 

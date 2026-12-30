@@ -13,6 +13,7 @@ rm -f "$W/disk.img"; truncate -s 29G "$W/disk.img"
 # virtio, not QEMU's sd-card: partman can't align partitions on the emulated SD ("Unable to satisfy all
 # constraints"); the real eMMC partitions fine with the same recipe.
 Q=(qemu-system-x86_64 -enable-kvm -m 2048 -smp 2 -machine q35
+   -rtc base="$(date -u -d "8 hours ago" +%Y-%m-%dT%H:%M:%S)"   # like the real tablet: the installer must fix the clock
    -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd
    -drive if=pflash,format=raw,file="$W/vars.fd"
    -drive if=virtio,format=raw,file="$W/disk.img"

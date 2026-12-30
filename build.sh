@@ -45,7 +45,7 @@ if [ -n "${GITHUB_USER:-}" ]; then
 fi
 
 # Boot menu: auto entry first, 5 s timeout; the stock entries stay below it.
-ARGS="auto=true priority=critical file=/cdrom/tablet/preseed.cfg locale=en_US.UTF-8 keymap=cz"
+ARGS="auto=true priority=critical file=/cdrom/tablet/preseed.cfg locale=en_US.UTF-8 keymap=us"
 [ $TEST = 1 ] && ARGS="$ARGS tablet.force=1"
 mkdir -p "$STAGE/boot/grub"
 xorriso -osirrox on -indev "$ISO" -extract /boot/grub/grub.cfg "$STAGE/grub.orig" 2>/dev/null

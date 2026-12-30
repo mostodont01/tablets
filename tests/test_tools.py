@@ -15,6 +15,7 @@ ROOT = Path(__file__).parents[1]
 
 def test_open_wifi():
     out = site_cfg("home")
+    assert "netcfg/wireless_show_essids select manual" in out  # or netcfg joins the first network it finds
     assert "wireless_essid string home" in out and "select wep/open" in out and "wpa" not in out
 
 

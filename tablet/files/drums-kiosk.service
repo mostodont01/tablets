@@ -16,7 +16,7 @@ StandardOutput=journal
 StandardError=journal
 UtmpIdentifier=tty7
 UtmpMode=user
-Environment=XDG_SESSION_TYPE=wayland XKB_DEFAULT_LAYOUT=cz
+Environment=XDG_SESSION_TYPE=wayland XKB_DEFAULT_LAYOUT=us
 EnvironmentFile=-/etc/drums-kiosk.env
 ExecStartPre=+/usr/bin/chvt 7
 # -s: Ctrl+Alt+F1 switches to the console, Ctrl+Alt+F7 back

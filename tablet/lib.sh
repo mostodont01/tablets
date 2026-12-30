@@ -54,3 +54,30 @@ pick_host() {
     [ -n "$first" ] || first=00:00
     echo "tab-$(echo "$first" | tr -d ':' | tail -c 5)"
 }
+
+# "Wed, 30 Dec 2026 15:04:35 GMT" -> "2026-12-30 15:04:35" (what busybox date -s takes); fails on anything else.
+http_date() {
+    echo "$1" | tr -d '\r' | awk '{
+        m = index("JanFebMarAprMayJunJulAugSepOctNovDec", $3)
+        if (NF != 6 || !m || $2 !~ /^[0-9]+$/ || $4 !~ /^20[0-9][0-9]$/ || $5 !~ /^[0-9][0-9]:[0-9][0-9]:[0-9][0-9]$/) exit 1
+        printf "%s-%02d-%02d %s\n", $4, (m + 2) / 3, $2, $5 }'
+}
+
+# Wait for the Debian mirror and set the clock from its answer. A clock that is hours off (a tablet that ran Windows,
+# or a flat battery) makes apt reject the package lists: "Not live until ...".
+wait_online() {
+    tries=${1:-20}
+    while [ "$tries" -gt 0 ]; do
+        header=$(wget -S --spider -T 5 -t 1 http://deb.debian.org/debian/dists/trixie/Release 2>&1 | sed -n 's/^ *[Dd]ate: *//p' | tail -n 1)
+        if now=$(http_date "$header"); then
+            if date -u -s "$now" >/dev/null; then
+                hwclock -w -u 2>/dev/null || true
+                logger -t tablet "clock set to $now UTC"
+            fi
+            return 0
+        fi
+        tries=$((tries - 1))
+        sleep "${ONLINE_PAUSE:-3}"
+    done
+    return 1
+}

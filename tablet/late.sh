@@ -35,4 +35,8 @@ cp -R $S/files $T/usr/local/lib/tablet/files          # config files and service
 [ -e $T/usr/local/lib/tablet/files/ts-authkey ] && chmod 600 $T/usr/local/lib/tablet/files/ts-authkey
 install -m 755 $S/firstboot.sh $T/usr/local/sbin/tablet-firstboot
 install -m 644 $S/tablet-firstboot.service $T/etc/systemd/system/
+# Rejoin the Wi-Fi by itself from the very first boot: the roles wait for the network, and ifupdown tries only once.
+install -m 755 $S/files/wifi-watchdog.py $T/usr/local/lib/tablet/wifi-watchdog.py
+install -m 644 $S/files/wifi-watchdog.service $T/etc/systemd/system/
+in-target systemctl enable wifi-watchdog.service
 in-target systemctl enable tablet-firstboot.service

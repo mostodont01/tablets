@@ -6,7 +6,11 @@ def site_cfg(ssid, psk=""):
     for v in (ssid, psk):
         if "\n" in v or "\r" in v:
             raise ValueError("Wi-Fi settings must be a single line")
-    lines = [f"d-i netcfg/wireless_essid string {ssid}", f"d-i netcfg/wireless_essid_again string {ssid}"]
+    # netcfg only uses the preseeded name when the answer to its network list is "manual"; without that line it
+    # silently takes the first network it finds (a neighbour's, on 2026-12-30).
+    lines = ["d-i netcfg/wireless_show_essids select manual",
+             f"d-i netcfg/wireless_essid string {ssid}",
+             f"d-i netcfg/wireless_essid_again string {ssid}"]
     if psk:
         if not 8 <= len(psk) <= 63:
             raise ValueError("a WPA password has 8-63 characters")

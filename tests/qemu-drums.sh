@@ -24,7 +24,8 @@ Q=(qemu-system-x86_64 -enable-kvm -cpu host -m 2048 -smp 4 -machine q35
    -netdev user,id=n0,hostfwd=tcp:127.0.0.1:"$PORT"-:22 -device virtio-net-pci,netdev=n0,mac=52:54:00:ab:cd:ef,addr="${NIC_SLOT:-0x10}")   # fixed slot: same interface name with more devices
 if [ -z "${SKIP_INSTALL:-}" ]; then
     echo "== install (unattended; QEMU exits when the installer reboots)"
-    timeout 3600 "${Q[@]}" -display none -monitor none -qmp unix:"$W/qmp",server,nowait "${MEDIA[@]}" -no-reboot
+    # clock 8 hours slow, like the real tablet on 2026-12-30: the installer must fix it or apt refuses the updates
+    timeout 3600 "${Q[@]}" -rtc base="$(date -u -d '8 hours ago' +%Y-%m-%dT%H:%M:%S)" -display none -monitor none -qmp unix:"$W/qmp",server,nowait "${MEDIA[@]}" -no-reboot
 fi
 echo "== first boot (portrait 800x1280 panel, touchscreen, sound card)"
 "${Q[@]}" -vga none -device virtio-gpu-pci,xres=800,yres=1280 -device virtio-multitouch-pci -display none -monitor none \
@@ -38,6 +39,8 @@ try() { local n=$1; shift; for _ in $(seq "$n"); do t "$@" >/dev/null 2>&1 && re
 up
 t 'set -e
   test "$(hostname)" = drums && echo "hostname: drums (default line)"
+  grep -q "XKBLAYOUT=\"us\"" /etc/default/keyboard && echo "keyboard: us"
+  systemctl is-enabled wifi-watchdog && echo "Wi-Fi watchdog: on from the first boot"
   test "$(cat /etc/tablet-roles)" = drums && echo "roles: drums"
 '
 echo "waiting for the role and its restart ..."
