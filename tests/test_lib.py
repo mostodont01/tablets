@@ -61,3 +61,14 @@ def test_commented_mac_is_ignored(tmp_path):
     root = fake(tmp_path)
     (tmp_path / "hosts.map").write_text("# c0:21:0d:dc:d7:05 tab01 hexcad\n")
     assert sh(root, f"pick_host {tmp_path}/hosts.map") == (0, "tab-d705")
+
+
+def test_unlisted_tablet_gets_the_default_line(tmp_path):
+    root = fake(tmp_path, macs=(("wlan0", "c0:21:0d:dc:ab:cd"),))
+    (tmp_path / "hosts.map").write_text("*   drums  drums   # default\nc0:21:0d:dc:d7:05 server tailscale server\n")
+    assert sh(root, f"pick_host {tmp_path}/hosts.map") == (0, "drums drums")
+
+
+def test_listed_tablet_wins_over_the_default_line(tmp_path):
+    (tmp_path / "hosts.map").write_text("*   drums  drums\nc0:21:0d:dc:d7:05 server tailscale server\n")
+    assert sh(fake(tmp_path), f"pick_host {tmp_path}/hosts.map") == (0, "server tailscale server")

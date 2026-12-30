@@ -1,0 +1,9 @@
+[Unit]
+Description=Install / update the drum app from GitHub
+
+[Timer]
+OnActiveSec=5s
+OnUnitInactiveSec=5min
+
+[Install]
+WantedBy=timers.target

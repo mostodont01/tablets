@@ -31,7 +31,7 @@ printf '[Service]\nExecStart=\nExecStart=-/sbin/agetty --autologin otos --noclea
 # First boot: run the roles (they need the network, which the installer's chroot doesn't have reliably).
 install -d $T/usr/local/lib/tablet/roles
 install -m 755 $S/roles/*.sh $T/usr/local/lib/tablet/roles/
-cp -r $S/files $T/usr/local/lib/tablet/files          # config files and services the roles install
+cp -R $S/files $T/usr/local/lib/tablet/files          # config files and services the roles install
 [ -e $T/usr/local/lib/tablet/files/ts-authkey ] && chmod 600 $T/usr/local/lib/tablet/files/ts-authkey
 install -m 755 $S/firstboot.sh $T/usr/local/sbin/tablet-firstboot
 install -m 644 $S/tablet-firstboot.service $T/etc/systemd/system/

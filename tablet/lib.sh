@@ -32,7 +32,7 @@ pick_disk() {
 
 # Print "hostname roles..." for the first network interface whose MAC is in the hosts map.
 # Map lines: <mac> <hostname> [role...]   (# comments allowed).
-# Unknown tablets get "tab-<last 4 hex digits of the first MAC>" and no roles.
+# Tablets not listed get the "*" line if there is one, else "tab-<last 4 hex digits of the first MAC>" and no roles.
 pick_host() {
     map=$1
     first=
@@ -47,6 +47,10 @@ pick_host() {
             if [ -n "$line" ]; then echo "$line"; return 0; fi
         fi
     done
+    if [ -r "$map" ]; then
+        line=$(awk '$1 == "*" { $1 = ""; sub(/^ /, ""); sub(/ *#.*/, ""); print; exit }' "$map")
+        if [ -n "$line" ]; then echo "$line"; return 0; fi
+    fi
     [ -n "$first" ] || first=00:00
     echo "tab-$(echo "$first" | tr -d ':' | tail -c 5)"
 }

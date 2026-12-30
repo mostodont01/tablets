@@ -1,0 +1,10 @@
+[Unit]
+Description=Drum tablet: screen off when nobody uses it
+
+[Service]
+ExecStart=/usr/bin/python3 /usr/local/lib/tablet/drums-screen.py
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

@@ -27,6 +27,7 @@ STEPS = (  # (action, first after seconds down, repeat every seconds)
     ("reboot", 1800, 600),
 )
 MIN_UPTIME_FOR_REBOOT = 3600
+REBOOT = os.environ.get("WIFI_WATCHDOG_REBOOT", "1") != "0"    # 0 = never reboot (drums role: offline is fine)
 STATE = "/run/wifi-watchdog.state"     # "up <since>" / "down <since>" (wall-clock seconds), for tablet-status
 
 
@@ -123,7 +124,7 @@ class Watchdog:
                 continue
             if action in self.last and now - self.last[action] < every:
                 continue
-            if action == "reboot" and self.sys.uptime() < MIN_UPTIME_FOR_REBOOT:
+            if action == "reboot" and (not REBOOT or self.sys.uptime() < MIN_UPTIME_FOR_REBOOT):
                 continue
             log(f"Wi-Fi down {down:.0f} s: {action}")
             self.last[action] = now

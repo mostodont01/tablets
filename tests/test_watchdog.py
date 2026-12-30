@@ -112,3 +112,11 @@ def test_state_file(tmp_path):
     c.t = 80.0
     dog.check()
     assert st.read_text() == "down 1050.0\n"           # since when, not rewritten every check
+
+
+def test_reboot_can_be_turned_off(monkeypatch):
+    monkeypatch.setattr(wd, "REBOOT", False)                        # drums role: WIFI_WATCHDOG_REBOOT=0
+    dog, s, c = make()
+    s.is_online = False
+    acts = [a for _, a in run_for(dog, c, 4000)]
+    assert "reboot" not in acts and "reload" in acts and "rejoin" in acts

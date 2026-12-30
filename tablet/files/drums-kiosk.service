@@ -1,0 +1,29 @@
+[Unit]
+Description=Drum app, full screen (cage on tty7)
+After=systemd-user-sessions.service systemd-logind.service dbus.service sound.target
+ConditionPathExists=/home/otos/.local/bin/drumapp
+StartLimitIntervalSec=0
+
+[Service]
+User=otos
+# A real login session on seat0: gives cage the screen and touch, and starts the user's PipeWire
+PAMName=login
+TTYPath=/dev/tty7
+TTYReset=yes
+TTYVHangup=yes
+StandardInput=tty-fail
+StandardOutput=journal
+StandardError=journal
+UtmpIdentifier=tty7
+UtmpMode=user
+Environment=XDG_SESSION_TYPE=wayland XKB_DEFAULT_LAYOUT=cz
+EnvironmentFile=-/etc/drums-kiosk.env
+ExecStartPre=+/usr/bin/chvt 7
+# -s: Ctrl+Alt+F1 switches to the console, Ctrl+Alt+F7 back
+ExecStart=/usr/bin/cage -s -- /usr/local/lib/tablet/drums-kiosk.sh
+Restart=always
+RestartSec=3
+TimeoutStopSec=5
+
+[Install]
+WantedBy=multi-user.target

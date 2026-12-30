@@ -13,7 +13,8 @@ tablet's roles (e.g. the HexCAD build store).
 - Console turned for the portrait panel (`fbcon=rotate:1`), auto-login of `otos` on tty1
 - User `otos` (uid 1000) with a locked password: SSH key only (no passwords, no root login), `sudo` without a password
 - Wi-Fi from `site.conf`, Realtek/Intel firmware, `sudo curl git htop wireless-tools`
-- Hostname + roles from `hosts.map` by the Wi-Fi MAC (unknown tablets: `tab-<last 4 hex of the MAC>`)
+- Hostname + roles from `hosts.map` by the Wi-Fi MAC. A line with `*` instead of a MAC is the default for tablets that
+  aren't listed, so a new one needs no editing (without that line: `tab-<last 4 hex of the MAC>`, no roles)
 - Roles (`tablet/roles/<role>.sh`) run once on the first boot with network (`tablet-firstboot.service`, retried every
   minute until they succeed):
   - `tailscale`: installs Tailscale and joins the tailnet under the tablet's hostname. Joining by itself needs
@@ -22,6 +23,15 @@ tablet's roles (e.g. the HexCAD build store).
     List it first, so the roles after it can use `tailscale serve`.
   - `hexcad`: HexCAD build store, `hexcad serve` on port 8770 as the systemd service `hexcad-serve`; with Tailscale
     also its phone app over HTTPS (`tailscale serve` → `https://<host>.<tailnet>.ts.net`)
+  - `drums`: practice tablet at the drum kit, running the [drum app](https://github.com/mostodont01/drum-app) full screen
+    - kiosk (`drums-kiosk`): cage on tty7 as `otos`, starts at boot, restarts after a crash. Only the display is turned
+      (`TRANSFORM` in `/etc/drums.conf`): the touchscreen is natively landscape. Ctrl+Alt+F1 / F7: console / app
+    - app (`drums-app.timer`, every 5 min): fetches `main` and runs its `tablet/install.sh` as root when there is a new
+      commit, never while a song plays. The tablet can be installed before the app exists: it waits for it
+    - sound: headphone jack through Intel's SST firmware, UCM and PipeWire; first-use volume 60 %; HDMI audio off
+    - screen off after 15 min without touch, keys or sound (`drums-screen`); the waking touch isn't passed to the app
+    - songs in `/home/otos/drum-library` (rsync), found as `drums.local`; Wi-Fi watchdog without the reboot step; the
+      cover doesn't suspend it, the power button shuts it down
   - `server`: always on, for a tablet that lives closed in a corner:
     - never sleeps or powers off by itself: lid, power/sleep buttons and idle are ignored, sleep targets masked
       (`sudo poweroff` still works; holding the power button ~10 s still cuts power in hardware)
@@ -73,6 +83,7 @@ it adds `/tablet` (preseed + scripts) and puts a **Tablet auto-install** entry o
 timeout. The stock entries stay below it.
 
 With `--ventoy` the stick boots the tablet installer by itself after 5 s, so nothing has to be pressed on the tablet.
+After an install, unplug the stick when the tablet restarts, so it can't start installing again.
 On other computers press a key in Ventoy's menu to pick something else (and the guard above stops the installer
 anyway).
 
@@ -84,10 +95,12 @@ Find a tablet's Wi-Fi MAC: `cat /sys/class/net/wlan0/address` (or the installer'
 uv run --with pytest pytest -q tests      # unit tests: disk guard, hostname map, GRUB/Ventoy/Wi-Fi config (CI)
 tests/qemu-install.sh ~/.cache/tablets-qemu   # end to end: unattended install in QEMU (UEFI, virtio disk),
                                               # then boots it and checks SSH, sudo, hostname and the hexcad role
+tests/qemu-drums.sh ~/.cache/tablets-qemu-drums   # an unlisted tablet with the drums role: the real app from
+                                              # GitHub, then a stand-in: rotation, touch, sound path, crash, reboot
 ```
 
-The QEMU test needs KVM, `52:54:00:12:34:56 tabtest hexcad` in `hosts.map`, and takes ~15-25 min (downloads packages). Last run: PASS, 2026-11-26.
-It runs the 64-bit UEFI path; the tablets' 32-bit UEFI was only tested by hand with the stock installer.
+The QEMU tests need KVM; `qemu-install.sh` needs `52:54:00:12:34:56 tabtest hexcad` in `hosts.map`, and takes ~15-25 min (downloads packages). Last run: PASS, 2026-11-26.
+They run the 64-bit UEFI path and can't check the real sound chip, touchscreen or Wi-Fi; the tablets' 32-bit UEFI was only tested by hand with the stock installer.
 
 ## Add a role
 
