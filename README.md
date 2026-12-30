@@ -103,7 +103,7 @@ tests/qemu-drums.sh ~/.cache/tablets-qemu-drums   # an unlisted tablet with the 
 VENTOY=~/Downloads/tablet-boot/ventoy-1.1.18 OVMF32=<folder> tests/qemu-drums.sh ~/.cache/tablets-qemu-v32
 ```
 
-The QEMU tests need KVM; `qemu-install.sh` needs `52:54:00:12:34:56 tabtest hexcad` in `hosts.map`, and takes ~15-25 min (downloads packages). Last run: PASS, 2026-11-26.
+The QEMU tests need KVM; `qemu-install.sh` needs `52:54:00:12:34:56 tabtest hexcad` in `hosts.map`, and takes ~15-25 min (downloads packages). Last runs: hexcad PASS 2026-11-26; drums over the virtual Ventoy stick on 32-bit UEFI PASS 2026-12-30.
 They run the 64-bit UEFI path and can't check the real sound chip, touchscreen or Wi-Fi; the tablets' 32-bit UEFI was only tested by hand with the stock installer.
 
 ## Add a role
