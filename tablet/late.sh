@@ -10,7 +10,10 @@ name=$1; shift
 roles="$*"
 logger -t tablet "hostname $name, roles: ${roles:-none}"
 echo "$name" > $T/etc/hostname
-sed -i "s/^127\.0\.1\.1.*/127.0.1.1\t$name/" $T/etc/hosts
+sed -i "/^127\.0\.1\.1/d" $T/etc/hosts
+sed -i "/^127\.0\.0\.1/a 127.0.1.1\t$name" $T/etc/hosts      # with a static address the installer writes no such line
+# The settings that work now: base-installer copied them early, so a Wi-Fi set up again later was lost.
+cp /etc/network/interfaces $T/etc/network/interfaces
 echo "$roles" > $T/etc/tablet-roles
 
 # SSH: key only, no root login.
