@@ -13,7 +13,7 @@ Q=(qemu-system-x86_64 -enable-kvm -cpu host -m 2048 -smp 4 -machine q35
    -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd
    -drive if=pflash,format=raw,file="$W/vars.fd"
    -drive if=virtio,format=raw,cache=unsafe,file="$W/disk.img"
-   -netdev user,id=n0,hostfwd=tcp:127.0.0.1:2223-:22 -device virtio-net-pci,netdev=n0,mac=52:54:00:ab:cd:ef,addr=${NIC_SLOT:-0x10})   # fixed slot: same interface name with more devices
+   -netdev user,id=n0,hostfwd=tcp:127.0.0.1:2223-:22 -device virtio-net-pci,netdev=n0,mac=52:54:00:ab:cd:ef,addr="${NIC_SLOT:-0x10}")   # fixed slot: same interface name with more devices
 if [ -z "${SKIP_INSTALL:-}" ]; then
     echo "== install (unattended; QEMU exits when the installer reboots)"
     timeout 3600 "${Q[@]}" -display none -monitor none -qmp unix:"$W/qmp",server,nowait -cdrom "$ISO" -no-reboot
