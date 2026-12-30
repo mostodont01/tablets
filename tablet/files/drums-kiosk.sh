@@ -1,6 +1,6 @@
 #!/bin/sh
-# Runs inside cage: turn the portrait panel to landscape, then start the app. The touchscreen itself is already
-# landscape (1280x800) and cage doesn't rotate it, so the two match without any touch calibration.
+# Runs inside cage: turn the portrait panel to landscape, then start the app. cage doesn't rotate the touchscreen;
+# 61-tablet-touch.rules turns the VisionBook's (for TRANSFORM=270).
 . /etc/drums.conf
 out=$(wlr-randr | awk '/^[^ ]/ { print $1; exit }')
 [ -n "$out" ] && wlr-randr --output "$out" --transform "${TRANSFORM:-270}"

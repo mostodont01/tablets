@@ -41,6 +41,7 @@ install -D -m 644 $F/wifi-watchdog-drums.conf /etc/systemd/system/wifi-watchdog.
 # Kiosk + screen + app updater
 install -d -o otos -g otos /home/otos/drum-library
 [ -e /etc/drums.conf ] || install -m 644 $F/drums.conf /etc/drums.conf
+install -m 644 $F/61-tablet-touch.rules /etc/udev/rules.d/
 install -m 755 $F/drums-kiosk.sh $F/drums-app.sh $F/drums-screen.py /usr/local/lib/tablet/
 install -m 644 $F/drums-kiosk.service $F/drums-screen.service $F/drums-app.service $F/drums-app.timer /etc/systemd/system/
 systemctl daemon-reload

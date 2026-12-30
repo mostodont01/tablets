@@ -1,0 +1,2 @@
+# VisionBook 9Wi Pro: the touch panel reports positions turned 90 degrees from the landscape picture (measured with four taps).
+ACTION!="remove", KERNEL=="event*", ATTRS{name}=="FTSC0001:00 2808:1015", ENV{ID_INPUT_TOUCHSCREEN}=="1", ENV{LIBINPUT_CALIBRATION_MATRIX}="0 1 0 -1 0 1"

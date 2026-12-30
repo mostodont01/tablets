@@ -25,7 +25,7 @@ tablet's roles (e.g. the HexCAD build store).
     also its phone app over HTTPS (`tailscale serve` → `https://<host>.<tailnet>.ts.net`)
   - `drums`: practice tablet at the drum kit, running the [drum app](https://github.com/mostodont01/drum-app) full screen
     - kiosk (`drums-kiosk`): cage on tty7 as `otos`, starts at boot, restarts after a crash. Only the display is turned
-      (`TRANSFORM` in `/etc/drums.conf`): the touchscreen is natively landscape. Ctrl+Alt+F1 / F7: console / app
+      (`TRANSFORM` in `/etc/drums.conf`): the touchscreen is turned to match by `61-tablet-touch.rules`. Ctrl+Alt+F1 / F7: console / app
     - app (`drums-app.timer`, every 5 min): fetches `main` and runs its `tablet/install.sh` as root when there is a new
       commit, never while a song plays. The tablet can be installed before the app exists: it waits for it
     - sound: headphone jack through Intel's SST firmware, UCM and PipeWire; first-use volume 60 %; HDMI audio off
